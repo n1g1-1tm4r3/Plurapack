@@ -1,0 +1,42 @@
+# Self-hosted copy of the Railway service.
+#   cp .env.docker.example .env    # then fill it in
+#   docker compose up -d --build
+
+services:
+  plurapack:
+    build:
+      context: .
+      args:
+        PLURAPACK_PLATFORMS: ${PLURAPACK_PLATFORMS:-fluxer}
+    restart: always
+    environment:
+      FLUXER_BOT_TOKEN: ${FLUXER_BOT_TOKEN:-}
+      STOAT_BOT_TOKEN: ${STOAT_BOT_TOKEN:-}
+      PLURAPACK_FLUXER_API_URL: ${PLURAPACK_FLUXER_API_URL:-}
+      PLURAPACK_SESSION_SECRET: ${PLURAPACK_SESSION_SECRET:?set PLURAPACK_SESSION_SECRET in .env}
+      PLURAPACK_COOKIE_SECURE: ${PLURAPACK_COOKIE_SECURE:-true}
+      PLURAPACK_DATA_DIR: /data
+      PLURAPACK_WEB_PORT: "8000"
+    ports:
+      - "${PLURAPACK_BIND:-127.0.0.1}:${PLURAPACK_HOST_PORT:-8000}:8000"
+    volumes:
+      - plurapack-data:/data
+
+  # HTTPS in front of the dashboard, standing in for the Railway domain.
+  # Runs only when COMPOSE_PROFILES=https is set in .env.
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    restart: always
+    command: caddy reverse-proxy --from ${PLURAPACK_DOMAIN:-localhost} --to plurapack:8000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - plurapack
+
+volumes:
+  plurapack-data:
+  caddy-data:
