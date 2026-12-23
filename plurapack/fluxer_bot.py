@@ -472,7 +472,7 @@ def create_fluxer_bot(prefix: str, database: str) -> Any:
     # Proxies necessarily inspect ordinary message text, so request Fluxer's
     # privileged content intent in addition to its normal bot event set.
     intents = fluxer.Intents.default() | fluxer.Intents.MESSAGE_CONTENT
-    bot = _plurapack_fluxer_bot_class(fluxer)(command_prefix=command_prefixes(prefix), intents=intents)
+        bot = _plurapack_fluxer_bot_class(fluxer)(command_prefix=command_prefixes(prefix), intents=intents, api_url=os.environ.get("PLURAPACK_FLUXER_API_URL") or None)
     store = Store(database)
     voice_max_seconds = resolve_voice_max_reference_seconds()
     try:
